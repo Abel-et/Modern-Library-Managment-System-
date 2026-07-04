@@ -1,0 +1,70 @@
+<%- include('../../partials/header') %>
+
+<!-- A blurred background hint for atmosphere -->
+<div class="book-bg-overlay"></div>
+
+<main class="single-book-container">
+    
+    <!-- LEFT: The Hero Cover (3D) -->
+    <section class="book-hero">
+        <a href="/books" class="back-link">← Back to Library</a>
+        
+        <div class="hero-cover-wrapper">
+            <!-- Reuse our dynamic color logic based on ID to keep it consistent -->
+            <% 
+               const colors = ['cover-blue', 'cover-red', 'cover-green', 'cover-dark'];
+               const colorClass = colors[book.id % colors.length];
+            %>
+            <div class="book-cover large-cover <%= colorClass %>">
+                <div class="book-spine"></div>
+                <h1 class="cover-title-large"><%= book.title %></h1>
+                <div class="cover-decoration"></div>
+            </div>
+            
+            <!-- Shadow reflection for realism -->
+            <div class="book-shadow"></div>
+        </div>
+    </section>
+
+    <!-- RIGHT: The Content & Details -->
+    <section class="book-content">
+        <h2 class="detail-title"><%= book.title %></h2>
+        <p class="detail-author">Written by <strong><%= book.author %></strong></p>
+
+        <!-- Metadata Grid -->
+        <div class="meta-grid">
+            <div class="meta-item">
+                <span class="label">Published</span>
+                <span class="value"><%= new Date(book.published_date).getFullYear() %></span>
+            </div>
+            <div class="meta-item">
+                <span class="label">ISBN</span>
+                <span class="value tracking"><%= book.isbn || 'N/A' %></span>
+            </div>
+            <div class="meta-item">
+                <span class="label">Status</span>
+                <span class="value status-available">Available</span>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="description-box">
+            <h3>Synopsis</h3>
+            <p><%= book.description || "No description available for this title." %></p>
+        </div>
+
+        <div class="action-area">
+            <!-- Checkout Button (Ready for your Checkout Controller) -->
+            <form action="/checkouts/borrow" method="POST">
+                <input type="hidden" name="bookId" value="<%= book.id %>">
+                <button type="submit" class="btn-checkout">Borrow This Book</button>
+            </form>
+            
+            <a href="/books/edit/<%= book.id %>" class="btn-text">Edit Metadata</a>
+        </div>
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

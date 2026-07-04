@@ -1,0 +1,43 @@
+<!-- views/index.ejs -->
+<%- include('../partials/header.ejs') %>
+
+
+<main>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Dashboard</h1>
+        <!-- Main Create Button -->
+        <a href="/create" class="btn" style="background-color: #28a745; color: white;">+ New User</a>
+    </div>
+
+    <!-- The Grid Container -->
+    <div class="user-grid">
+        <% users.forEach(user => { %>
+            
+            <!-- Conditional class: adds green border if active, red if disabled -->
+            <div id = 'card' class="card <%= user.enabled ? 'active-card' : 'disabled-card' %>"  data-id="<%= user.id %> ">
+                
+               <a href='/<%=user.id%>'> <h3><%= user.full_name %></h3> </a>                
+                <p>Status: 
+                    <!-- Status Badge -->
+                    <span class="status <%= user.enabled ? 'active' : 'disabled' %>">
+                        <%= user.enabled ? 'Active' : 'Disabled' %>
+                    </span>
+                </p>
+                
+                <div class="actions">
+                    <a href="/edit/<%= user.id %>" class="btn btn-edit">Edit</a>
+                    
+                    <!-- Delete Button -->
+                    <a href="/delete/<%= user.id %>" 
+                       class="btn btn-delete"
+                       >
+                       Delete
+                    </a>
+                </div>
+
+            </div>
+        <% }); %>
+    </div>
+</main>
+
+<%- include('../partials/footer.ejs') %>

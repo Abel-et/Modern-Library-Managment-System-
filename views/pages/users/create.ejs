@@ -1,0 +1,49 @@
+<%- include('../../partials/header') %>
+
+<main>
+    <div class="form-container">
+        <h2>Create New User</h2>
+
+        <form action="/create" method="POST">
+            
+            <!-- Section 1: Personal Info -->
+            <div class="form-group">
+                <label for="name">Full Name</label> 
+                <!-- Fixed typo: 'require' -> 'required' -->
+                <input type="text" name="full_name" id="name" required placeholder="e.g. Abel Tadesse"> 
+            </div>
+
+            <div class="form-group">
+                <label for="enabled">Account Status</label>
+                <select name="enabled" id="enabled">
+                    <option value="true">Active</option>
+                    <option value="false">Disabled</option>
+                </select>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Section 2: Address Info -->
+            <div class="form-group">
+                <label for="country">Country</label>
+                <input type="text" name="country" id="country" required placeholder="e.g. Ethiopia">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label for="city">City</label>
+                    <input type="text" name="city" id="city" required placeholder="e.g. Adama">
+                </div>
+
+                <div class="form-group half-width">
+                    <label for="street">Street</label>
+                    <input type="text" name="street" id="street" required placeholder="e.g. Gulele">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Save User</button>
+        </form>
+    </div>
+</main>
+
+<%- include('../../partials/footer') %>

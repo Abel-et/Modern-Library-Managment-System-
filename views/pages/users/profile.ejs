@@ -1,0 +1,79 @@
+<%- include('../../partials/header') %>
+
+<main class="profile-container">
+    
+    <!-- LEFT COLUMN: Identity Card -->
+    <aside class="profile-card">
+        <div class="avatar-circle">
+            <!-- Extracts the first letter of the name (e.g. "A" for Abel) -->
+            <%= user.full_name.charAt(0).toUpperCase() %>
+        </div>
+        
+        <h1 class="profile-name"><%= user.full_name %></h1>
+        
+        <div class="profile-status <%= user.enabled ? 'status-active' : 'status-disabled' %>">
+            <span class="dot"></span>
+            <%= user.enabled ? 'Active Account' : 'Account Disabled' %>
+        </div>
+
+        <div class="profile-actions">
+            <a href="/edit/<%= user.id %>" class="btn btn-outline">Edit Profile</a>
+            <a href="/delete/<%= user.id %>" 
+               class="btn btn-danger-text" 
+               onclick="return confirm('Delete this user?')">Delete User</a>
+        </div>
+    </aside>
+
+
+    <!-- RIGHT COLUMN: Details & History -->
+    <section class="profile-details">
+        
+        <!-- Address Section -->
+        <div class="detail-block">
+            <h3 class="section-title">📍 Contact & Location</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Country</label>
+                    <p><%= user.country || 'Not Set' %></p>
+                </div>
+                <div class="info-item">
+                    <label>City</label>
+                    <p><%= user.city || 'Not Set' %></p>
+                </div>
+                <div class="info-item">
+                    <label>Street Address</label>
+                    <p><%= user.street || 'Not Set' %></p>
+                </div>
+                <div class="info-item">
+                    <label>Last Login</label>
+                    <!-- Formats date nicely if it exists -->
+                    <p><%= user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never' %></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Future Feature: Borrowed Books -->
+        <div class="detail-block">
+            <h3 class="section-title">📚 Borrowing History</h3>
+            
+            <% if (user.borrowed_books && user.borrowed_books.length > 0) { %>
+                <!-- This will run when you add the feature later -->
+                <ul class="book-list">
+                    <% user.borrowed_books.forEach(book => { %>
+                        <li><%= book.title %></li>
+                    <% }) %>
+                </ul>
+            <% } else { %>
+                <!-- Empty State Design -->
+                <div class="empty-state">
+                    <p>No active loans.</p>
+                    <a href="/checkouts/new?userId=<%= user.id %>" class="btn-small">Borrow a Book</a>
+                </div>
+            <% } %>
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

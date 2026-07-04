@@ -1,0 +1,57 @@
+<%- include('../../partials/header.ejs') %>
+
+
+<main>
+    <div class="header-flex">
+        <h1 class="page-title">Library Collection</h1>
+        <a href="/books/create" class="btn-action">+ Add New Book</a>
+    </div>
+
+    <!-- The Bookstore Grid -->
+    <div class="library-grid">
+        
+        <% books.forEach((book, index) => { 
+            // Logic to rotate colors: 0=blue, 1=red, 2=green, 3=dark
+            const colors = ['cover-blue', 'cover-red', 'cover-green', 'cover-dark'];
+            const colorClass = colors[index % colors.length];
+        %>
+            
+            <div class="book-card">
+                <!-- 1. The Visual Cover (CSS generated) -->
+                <div class="book-cover <%= colorClass %>">
+                    <div class="book-spine"></div>
+                    <a href="/books/<%= book.id %>"><h3 class="cover-title"><%= book.title %></h3> </a>
+                    <div class="cover-decoration"></div>
+                </div>
+
+                <!-- 2. The Book Details -->
+                <div class="book-info">
+                    <h4 class="book-title"><%= book.title %></h4>
+                    <p class="book-author">by <%= book.author %></p>
+                    
+                    <div class="book-meta">
+                        <span class="meta-badge"><%= new Date(book.published_date).getFullYear() %></span>
+                        <% if(book.isbn) { %>
+                            <span class="meta-isbn">#<%= book.isbn %></span>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+        <% }); %>
+
+    </div>
+
+    <!-- Empty State -->
+    <% if (books.length === 0) { %>
+        <div class="empty-shelf">
+            <h3>The shelf is empty.</h3>
+            <p>Start your collection by adding a book.</p>
+        </div>
+    <% } %>
+
+</main>
+
+
+ 
+<%- include('../../partials/footer.ejs') %>
