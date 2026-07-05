@@ -1,0 +1,62 @@
+<%- include('../../partials/header') %>
+
+<main>
+    <div class="form-container">
+        <h2>Edit  Book</h2>
+
+        <form action="/books/edit/<%= book.id %>" method="POST">
+            
+            <!-- Section 1: Personal Info -->
+            <div class="form-group">
+                <label for="name">Title</label> 
+                <!-- Fixed typo: 'require' -> 'required' -->
+                <input type="text" name="title" id="name"  value="<%= book.title %>" required placeholder="e.g. Himamt"> 
+            </div>
+            <div class="form-group half-width">
+        <label for="isbn">ISBN (Barcode)</label>
+        <input type="text" name="isbn" id="isbn" value="<%= book.isbn %>" placeholder="e.g. 978-3-16-148410-0">
+    </div>
+           
+            <hr class="divider">
+
+    
+
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label for="author">Author</label>
+                    <input type="text"  value="<%=book.author %>" name="author" id="author" required placeholder="e.g. Henok Haile">
+                </div>
+
+                <div class="form-group half-width">
+                    <label for="published">Published Date</label>
+                    <input type="date" value="<%= book.published_date %>" name="published_date" id="published" required>
+
+                </div>
+            </div>
+            <div class="form-group checkbox-group" style="margin: 15px 0; display: flex; align-items: center; gap: 10px;">
+    <input type="checkbox" 
+           name="enabled" 
+           id="enabled" 
+           value="true" 
+           <%= book.enabled ? 'checked' : '' %> 
+           style="width: auto; margin: 0;">
+    <label for="enabled" style="margin: 0; font-weight: normal; cursor: pointer;">
+        Book is available for public view
+    </label>
+</div>
+            <div class="form-group">
+    <label for="description">Book Description</label>
+    <textarea name="description" id="description" rows="4"  placeholder="Enter a brief summary..." ><%= book.description %></textarea>
+</div>
+
+
+            <button type="submit" class="btn-submit">Edit Book</button>
+        </form>
+    </div>
+
+   
+
+    </div> 
+</main>
+
+<%- include('../../partials/footer') %>

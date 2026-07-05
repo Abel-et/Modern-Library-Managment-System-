@@ -1,4 +1,11 @@
-const booksQuery = require('../db/booksQueries')
+const booksQuery = require("../db/booksQueries");
+
+async function getBook(req, res) {
+    const id = req.params.id;
+    const book = await booksQuery.selectBook(id);
+    
+    res.render("pages/books/singleBook", {book});
+}
 
 async function getAllBooksController(req, res){
     try{
@@ -10,23 +17,23 @@ async function getAllBooksController(req, res){
 
 }
 
-
 async function createBookGet(req, res) {
     res.render('pages/books/createBook')
 }
 
 async function createBookPost(req, res) {
     try{
-        const {title , author , published , isbn ,description } = req.body 
+        const {title , author , published , isbn ,description ,enabled} = req.body 
         const safeIsbn = isbn ==='' ? null : isbn;
-        await booksQuery.insertBook(title, author, published ,safeIsbn, description)
+        const isEnabled = enabled === 'true';
+        await booksQuery.insertBook(title, author, published ,safeIsbn, description ,enabled)
         res.redirect('/books')
     }catch(error){
         if(error.code === '23505'){
             return res.send('Error is book isbn already exists')
         }
         console.error(error)
-        res.status(500).send('error saveing book')
+        res.status(500).send('error saving book')
     }
     
     
@@ -34,7 +41,7 @@ async function createBookPost(req, res) {
 
 async function getBook(req , res){
     try{
-        const id = req.params.id
+        const {id} = req.params
     const book =  await booksQuery.selectBook(id)
     if(!book){ return res.status(404).send('Book not found')}
     res.render('pages/books/singleBook',{book : book})
@@ -44,10 +51,59 @@ async function getBook(req , res){
     }
     
 }
+async function editBookGet(req , res){
+    const id = req.params.id
+    const book = await booksQuery.selectBook(id)
+
+     // 2. Fetch the reviews for this specific book
+
+     if (book && book.published_date) {
+        book.published_date = new Date(book.published_date).toISOString().split('T')[0];
+    }
+    console.table(book)
+
+    res.render('pages/books/editBook',{
+        book : book,
+})
+}
+
+async function editBookPost(req, res){
+    try{
+        const {id} = req.params
+        const {title , author , description , published_date, enabled ,isbn } = req.body 
+        const safeIsbn = isbn ==='' ? null : isbn;
+        const isEnabled = enabled === 'true';
+        booksQuery.updateBook( id, title, author, published_date,isbn , description,enabled)
+        res.redirect('/books')
+
+    }catch(error){
+        console.error('Updating book data : ', error)
+        res.status(500).send('updating book data')
+    }
+    
+
+
+}
+
+
+const deleteBookController  = async (req, res) => {
+    try{
+    const {id} = req.params
+    await booksQuery.deleteBook(id)
+    res.redirect('/books');
+    }catch(error){
+        console.log('Error on deleting individual books : ', error)
+        res.status(500).send('Deleting form database error')
+    }
+    
+}
 
 module.exports = {
     getAllBooksController,
     createBookGet,
     createBookPost,
-    getBook
+    getBook,
+    editBookGet,
+    editBookPost,
+    deleteBookController
 }
