@@ -1,11 +1,6 @@
 const booksQuery = require("../db/booksQueries");
 
-async function getBook(req, res) {
-    const id = req.params.id;
-    const book = await booksQuery.selectBook(id);
-    
-    res.render("pages/books/singleBook", {book});
-}
+
 
 async function getAllBooksController(req, res){
     try{
@@ -41,10 +36,13 @@ async function createBookPost(req, res) {
 
 async function getBook(req , res){
     try{
-        const {id} = req.params
+    const {id} = req.params
     const book =  await booksQuery.selectBook(id)
+    const review = await booksQuery.getReviewer(id)
+    console.table(review)
+    console.log('reviewer table')
     if(!book){ return res.status(404).send('Book not found')}
-    res.render('pages/books/singleBook',{book : book})
+    res.render('pages/books/singleBook',{book : book, reviews:review})
     }catch(error){
         console.log('Error fetching book', error)
         res.status(500)
@@ -98,6 +96,15 @@ const deleteBookController  = async (req, res) => {
     
 }
 
+async function addReviewPost(req, res) {
+    const bookId = req.params.id;
+    const { reviewer_name, rating, content } = req.body;
+
+    await booksQuery.addReview(bookId, reviewer_name, rating, content )
+    res.redirect(`/books/${bookId}`); 
+    console.log('added')
+}
+
 module.exports = {
     getAllBooksController,
     createBookGet,
@@ -105,5 +112,6 @@ module.exports = {
     getBook,
     editBookGet,
     editBookPost,
-    deleteBookController
+    deleteBookController,
+    addReviewPost
 }

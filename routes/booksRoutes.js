@@ -8,8 +8,8 @@ bookRouter.post('/create', bookController.createBookPost)
 bookRouter.get('/edit/:id', bookController.editBookGet)
 bookRouter.get('/:id',bookController.getBook)
 bookRouter.post('/edit/:id', bookController.editBookPost)
-bookRouter.post('/:id',bookController.deleteBookController)
-
+bookRouter.delete('/:id', bookController.deleteBookController);
+bookRouter.post('/:id', bookController.addReviewPost)
 
 
 module.exports = bookRouter

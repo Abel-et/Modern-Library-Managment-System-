@@ -69,10 +69,33 @@ async function getReviewer(id){
     return rows;
 }
 
+async function getReviewer(id){
+    const query  = `SELECT reviewer_name ,content, rating FROM  reviews WHERE book_id = $1`
+    const review = await pool.query(query, [id])
+    console.table(review)
+    return review.rows
+}
+
 
 const deleteBook = async (id) =>{
     const deleteQuery = 'DELETE FROM books WHERE id = $1';
      await pool.query(deleteQuery, [id])
+}
+
+const addReview = async (bookId, reviewer_name, rating, content)=>{
+      try {
+        await pool.query(
+            `INSERT INTO reviews (book_id, reviewer_name, rating, content) 
+             VALUES ($1, $2, $3, $4)`,
+            [bookId, reviewer_name, rating, content]
+        );
+
+        
+    } catch (err) {
+        console.error(err);
+       
+    }
+
 }
 module.exports = {
     getAllBooks,
@@ -81,5 +104,6 @@ module.exports = {
     updateBook,
     getReviewer,
     getBookReviews,
-    deleteBook
+    deleteBook,
+    addReview
 }
