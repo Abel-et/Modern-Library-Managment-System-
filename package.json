@@ -7,3 +7,8 @@
     "pg": "^8.22.0"
   }
 }
+{
+  "script":{
+    "start" : "node server.js"
+  }
+}
