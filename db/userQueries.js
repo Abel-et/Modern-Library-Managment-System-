@@ -18,7 +18,8 @@ async function singleUser(id) {
             users.enabled, 
             addresses.city, 
             addresses.street, 
-            addresses.country
+            addresses.country,
+            users.last_login
         FROM users 
         LEFT JOIN addresses ON users.id = addresses.user_id
         WHERE users.id = $1
@@ -69,11 +70,29 @@ async function deleteSingleUser(id){
     await pool.query(query ,[id])
 }
 
+async function findUserId(name){
+    const query  = `SELECT  id , enabled FROM users WHERE  full_name ILIKE $1 `
+
+    const result = await pool.query(query, [name]);
+
+    if (result.rows.length === 0) {
+        return null; // Clearly return null if the array length is empty
+    }
+    
+    return result.rows[0];
+}
+async function updateAvailability(id , enabled) {
+    const query = `UPDATE users SET enabled = $1 WHERE id = $2`
+    await pool.query(query,[ enabled , id])
+}
+
 module.exports = {
     getAll,
     singleUser,
     insertUser,
     updateUser,
     deleteAllUser,
-    deleteSingleUser
+    deleteSingleUser,
+    findUserId,
+    updateAvailability
 }

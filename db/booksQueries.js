@@ -50,6 +50,13 @@ async function getReviewer(id){
 
  }
 
+ async function updateAvailability(id , enabled){
+    const query =  `UPDATE books  
+                    SET enabled = $1 
+                    WHERE id = $2`
+    await pool.query(query , [enabled, id ])
+
+ }
  async function getBookReviews(id) {
     const { rows } = await pool.query(
         `
@@ -70,7 +77,7 @@ async function getReviewer(id){
 }
 
 async function getReviewer(id){
-    const query  = `SELECT reviewer_name ,content, rating FROM  reviews WHERE book_id = $1`
+    const query  = `SELECT reviewer_name ,content, rating, published_date FROM  reviews WHERE book_id = $1`
     const review = await pool.query(query, [id])
     console.table(review)
     return review.rows
@@ -105,5 +112,6 @@ module.exports = {
     getReviewer,
     getBookReviews,
     deleteBook,
-    addReview
+    addReview,
+    updateAvailability
 }

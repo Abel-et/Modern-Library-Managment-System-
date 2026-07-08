@@ -1,0 +1,279 @@
+<%- include('../../partials/header.ejs') %>
+
+<style>
+    /* Base Page Styling */
+    body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+
+    .borrow-container {
+        display: flex;
+        justify-content: center;
+        padding-top: 50px;
+    }
+
+    .borrow-card {
+        background: white;
+        width: 100%;
+        max-width: 480px;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Header Design */
+    .card-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .card-header h1 {
+        font-size: 22px;
+        color: #1a1a1a;
+        margin: 10px 0 5px;
+    }
+    .book-badge {
+        background: #e3f2fd;
+        color: #1565c0;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Form Elements */
+    .form-group { margin-bottom: 20px; position: relative; }
+    
+    label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #edf2f7;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    input:focus { border-color: #007bff; background: #fff; }
+    input[readonly] { background-color: #f8f9fa; color: #adb5bd; border-color: #f8f9fa; cursor: not-allowed; }
+
+    /* Reactive Error States */
+    .input-error {
+        border-color: #ff4d4f !important;
+        background-color: #fff1f0 !important;
+        animation: shake 0.4s ease-in-out;
+    }
+    
+    .error-msg {
+        color: #ff4d4f;
+        font-size: 12px;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-weight: 500;
+    }
+
+    /* Buttons */
+    .action-btn {
+        width: 100%;
+        padding: 16px;
+        border-radius: 10px;
+        border: none;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .btn-confirm {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+    }
+    
+    .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,123,255,0.4); }
+    
+    .btn-cancel {
+        background: transparent;
+        color: #6c757d;
+        margin-top: 15px;
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    /* --- MODAL SYSTEM (Dialogs) --- */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s;
+    }
+
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal-box {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 400px;
+        text-align: center;
+        transform: scale(0.9);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-overlay.active .modal-box { transform: scale(1); }
+
+    .modal-icon { font-size: 40px; margin-bottom: 15px; }
+    .modal-title { font-size: 20px; font-weight: bold; margin-bottom: 10px; color: #333; }
+    .modal-desc { color: #666; margin-bottom: 25px; line-height: 1.5; font-size: 14px; }
+    
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+    .btn-modal { padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; border: none; cursor: pointer; }
+    .btn-primary { background: #007bff; color: white; }
+    .btn-danger { background: #ff4d4f; color: white; }
+    .btn-secondary { background: #e9ecef; color: #333; }
+
+    @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+</style>
+
+<div class="borrow-container">
+    <div class="borrow-card">
+        <div class="card-header">
+            <span class="book-badge">Ready to Checkout</span>
+            <h1><%= book.title %></h1>
+        </div>
+
+        <form action="/checkouts/<%= book.id %>" method="POST">
+            
+            <!-- Borrower Name Input -->
+            <div class="form-group">
+                <label for="borrower_name">Borrower Full Name</label>
+                <input type="text" 
+                       id="borrower_name" 
+                       name="borrower_name" 
+                       placeholder="Enter full name..."
+                       value="<%= locals.values ? values.borrower_name : '' %>"
+                       required>
+            </div>
+
+            <!-- Checkout Date (Locked) -->
+            <div class="form-group">
+                <label>Checkout Date</label>
+                <input type="date" value="<%= today %>" readonly>
+            </div>
+
+            <!-- Return Date with Error Handling -->
+            <div class="form-group">
+                <label for="return_date">Expected Return Date</label>
+                <input type="date" 
+                       id="return_date" 
+                       name="return_date" 
+                       min="<%= today %>"
+                       value="<%= locals.values ? values.return_date : '' %>"
+                       class="<%= (locals.errors && errors.return_date) ? 'input-error' : '' %>"
+                       required>
+                
+                <!-- Dynamic Error Message -->
+                <% if (locals.errors && errors.return_date) { %>
+                    <div class="error-msg">
+                        <span>⚠️</span> <%= errors.return_date %>
+                    </div>
+                <% } %>
+            </div>
+
+            <button type="submit" class="action-btn btn-confirm">Confirm Borrow</button>
+            <a href="/books/<%= book.id %>" class="btn-cancel">Cancel Transaction</a>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!--            REACTIVE MODAL SYSTEM             -->
+<!-- ============================================ -->
+
+<!-- 1. USER NOT FOUND DIALOG -->
+<% if (locals.alert && alert.type === 'user_not_found') { %>
+<div class="modal-overlay active" id="userModal">
+    <div class="modal-box">
+        <div class="modal-icon">👤</div>
+        <div class="modal-title">User Not Found</div>
+        <div class="modal-desc">
+            We couldn't find "<b><%= alert.name %></b>" in the system. They must have an account before borrowing books.
+        </div>
+        <div class="modal-actions">
+            <a href="/create" class="btn-modal btn-primary">Create Account</a>
+            <button onclick="closeModal('userModal')" class="btn-modal btn-secondary">Try Again</button>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<!-- 2. BOOK UNAVAILABLE DIALOG -->
+<% if (locals.alert && alert.type === 'book_unavailable') { %>
+<div class="modal-overlay active" id="bookModal">
+    <div class="modal-box">
+        <div class="modal-icon">🔒</div>
+        <div class="modal-title">Book Unavailable</div>
+        <div class="modal-desc">
+            This book is currently disabled or out of stock. It cannot be borrowed at this time.
+        </div>
+        <div class="modal-actions">
+            <a href="/books" class="btn-modal btn-secondary">Go Back to Library</a>
+        </div>
+    </div>
+</div>
+<% } %>
+
+
+<!-- 3. USER INACTIVE/SUSPENDED DIALOG -->
+<% if (locals.alert && alert.type === 'user_inactive') { %>
+<div class="modal-overlay active" id="inactiveModal">
+    <div class="modal-box">
+        <!-- Warning Icon -->
+        <div class="modal-icon">🚫</div>
+        
+        <div class="modal-title">Account Suspended</div>
+        
+        <div class="modal-desc">
+            The account for "<b><%= alert.name %></b>" is currently <b>inactive</b>. 
+            <br><br>
+            They are not permitted to borrow new books until an administrator reactivates their account.
+        </div>
+        
+        <div class="modal-actions">
+            <!-- Button to clear the modal and try a different user -->
+            <button onclick="closeModal('inactiveModal')" class="btn-modal btn-primary">Understood</button>
+            <!-- Optional: Link to contact admin -->
+            <!-- <a href="/contact" class="btn-modal btn-secondary">Contact Admin</a> -->
+        </div>
+    </div>
+</div>
+<% } %>
+
+<script>
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+</script>
+
+<%- include('../../partials/footer') %>

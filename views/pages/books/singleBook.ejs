@@ -80,7 +80,7 @@
                         // Pick a random color based on the name length
                         const avatarColor = bgColors[review.reviewer_name.length % bgColors.length];
                     %>
-                    <div class="avatar-circle" style="width: 40px; height: 40px; border-radius: 50%; background-color: <%= avatarColor %>; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; flex-shrink: 0;">
+                    <div class="avatar-circle" style="width: 40px; height: 40px; border-radius: 50%; background-color:' <%= avatarColor %>'; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; flex-shrink: 0;">
                         <%= initial %>
                     </div>
 
@@ -114,7 +114,7 @@
         type="button"
         onclick="toggleReviewForm()"
         style="
-            background:#065fd4;
+            background:#06b5d4;
             color:white;
             border:none;
             border-radius:25px;
@@ -139,7 +139,7 @@
         margin-bottom:35px;
     ">
 
-    <form action="/books/<%= book.id %>/reviews" method="POST">
+    <form action="/books/<%= book.id %>" method="POST">
 
         <div style="display:flex; gap:15px; margin-bottom:18px;">
 
@@ -243,8 +243,8 @@ function toggleReviewForm() {
 
         <div class="action-area">
             <!-- Checkout Button (Ready for your Checkout Controller) -->
-            <form action="/checkouts/borrow" method="POST">
-                <input type="hidden" name="bookId" value="<%= book.id %>">
+            <form action="/checkouts/<%= book.id %>" method="GET">
+                <!-- <input type="hidden" name="bookId" value="<%= book.id %>"> -->
                 <button type="submit" class="btn-checkout">Borrow This Book</button>
             </form>
             

@@ -1,0 +1,135 @@
+<%- include('../../partials/header') %>
+<div class="checkout-dashboard" style="font-family: system-ui, -apple-system, sans-serif; background-color: #f8fafc; padding: 2rem; min-height: 100vh;">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header" style="max-width: 1200px; margin: 0 auto 2rem auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0 0 0.25rem 0;">📋 Master Checkout Registry</h1>
+            <p style="color: #64748b; margin: 0; font-size: 0.95rem;">Real-time management overview of active library distributions and deadlines.</p>
+        </div>
+        <div style="background: #ffffff; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0; font-weight: 600; color: #334155; font-size: 0.9rem; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+            Showing: <span id="active-count" style="color: #2563eb;"><%= checkouts.length %></span> / <%= checkouts.length %> active
+        </div>
+    </div>
+
+    <!-- Actions Control Panel Bar -->
+    <div class="actions-bar" style="max-width: 1200px; margin: 0 auto 1.5rem auto; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+        <div style="position: relative; flex: 1; max-width: 400px;">
+            <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;">🔍</span>
+            <input type="text" id="dashboard-search" onkeyup="filterRegistryTable()" placeholder="Search borrower name or book title..." style="width: 100%; padding: 0.6rem 1rem 0.6rem 2.25rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='#2563eb'" onblur="this.style.borderColor='#cbd5e1'">
+        </div>
+        <button onclick="exportTableToCSV('library_checkouts_report.csv')" style="background: #10b981; color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.2); transition: background 0.2s;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
+            📥 Export Visible rows to CSV
+        </button>
+    </div>
+
+    <!-- Main Grid Content -->
+    <div class="dashboard-grid" style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+        
+        <% if (checkouts && checkouts.length > 0) { %>
+            <div style="background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); overflow: hidden;">
+                <div style="overflow-x: auto;">
+                    <table id="registry-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+                        <thead>
+                            <tr style="background: #f1f5f9; border-bottom: 1px solid #e2e8f0;">
+                                <th style="padding: 1rem 1.5rem; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em;">Borrower & Location</th>
+                                <th style="padding: 1rem 1.5rem; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em;">Book Title</th>
+                                <th style="padding: 1rem 1.5rem; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em;">Due Date</th>
+                                <th style="padding: 1rem 1.5rem; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; text-align: right;">Time Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody style="background-color: #ffffff;">
+                            <% checkouts.forEach((item, index) => { 
+                                const today = new Date();
+                                const returnDate = new Date(item.return_date);
+                                const timeDiff = returnDate - today;
+                                const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+                                
+                                const formattedDate = returnDate.toLocaleDateString('en-US', { 
+                                    month: 'short', day: 'numeric', year: 'numeric' 
+                                });
+
+                                let badgeBg = '#f1f5f9'; let badgeText = '#475569'; let urgencyLabel = `${daysLeft} Days Left`; let rowBorder = 'border-left: 4px solid #cbd5e1;';
+
+                                if (daysLeft < 0) {
+                                    badgeBg = '#fee2e2'; badgeText = '#dc2626'; urgencyLabel = `Overdue (${Math.abs(daysLeft)}d)`; rowBorder = 'border-left: 4px solid #ef4444;';
+                                } else if (daysLeft <= 2) {
+                                    badgeBg = '#fef3c7'; badgeText = '#d97706'; urgencyLabel = 'Due Imminently'; rowBorder = 'border-left: 4px solid #f59e0b;';
+                                } else if (daysLeft <= 5) {
+                                    badgeBg = '#eff6ff'; badgeText = '#1d4ed8'; urgencyLabel = `${daysLeft} Days Left`; rowBorder = 'border-left: 4px solid #3b82f6;';
+                                }
+                            %>
+                                <tr class="registry-row" style="border-bottom: 1px solid #f1f5f9; transition: background-color 0.2s; "<%= rowBorder %>" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='#ffffff'">
+                                    <td style="padding: 1.25rem 1.5rem; vertical-align: middle;">
+                                        <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                            <span class="search-name" style="font-weight: 600; color: #1e293b;"><%= item.full_name %></span>
+                                            <span style="font-size: 0.8rem; color: #94a3b8;">📍 <%= item.city %>, <%= item.street %></span>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 1.25rem 1.5rem; vertical-align: middle;">
+                                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <span>📖</span>
+                                            <span class="search-book" style="font-weight: 500; color: #334155;"><%= item.title %></span>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 1.25rem 1.5rem; vertical-align: middle; color: #475569; font-weight: 500;">
+                                        <%= formattedDate %>
+                                    </td>
+                                    <td style="padding: 1.25rem 1.5rem; vertical-align: middle; text-align: right;">
+                                        <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.4rem 0.8rem; background-color: "<%= badgeBg %>"; color: <%= badgeText %>; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em; min-width: 90px; text-align: center;">
+                                            <%= urgencyLabel %>
+                                        </span>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="empty-state" style="text-align: center; padding: 4rem 2rem; background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 16px; max-width: 500px; margin: 0 auto;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                <h3 style="font-size: 1.1rem; font-weight: 600; color: #1e293b; margin: 0 0 0.5rem 0;">No Logs Found</h3>
+                <p style="color: #64748b; margin: 0 0 1.5rem 0; font-size: 0.9rem;">There are currently no active book checkouts registered.</p>
+                <a href="/books" style="display: inline-block; background: #2563eb; color: #ffffff; padding: 0.6rem 1.5rem; border-radius: 8px; font-weight: 500; text-decoration: none; font-size: 0.875rem;">Create Checkout Link</a>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- CLIENT ACCELERATION SCRIPTS PLACEHOLDERS -->
+<script>
+    // Live Search Filter Feature
+    function filterRegistryTable() {
+        const input = document.getElementById('dashboard-search');
+        const filter = input.value.toLowerCase();
+        const rows = document.getElementsByClassName('registry-row');
+        let visibleCount = 0;
+        
+        for (let i = 0; i < rows.length; i++) {
+            const borrowerName = rows[i].querySelector('.search-name').textContent.toLowerCase();
+            const bookTitle = rows[i].querySelector('.search-book').textContent.toLowerCase();
+            
+            if (borrowerName.includes(filter) || bookTitle.includes(filter)) {
+                rows[i].style.display = "";
+                visibleCount++;
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+        document.getElementById('active-count').textContent = visibleCount;
+    }
+
+    // CSV Extraction Engine Feature
+    function exportTableToCSV(filename) {
+        const csv = [];
+        const rows = document.querySelectorAll("#registry-table tr");
+        
+        for (let i = 0; i < rows.length; i++) {
+            if (rows[i].style.display === "none") continue;
+            
+            const row = [];
+const cols = rows[i].querySelectorAll("td, th");for (let j = 0; j < cols.length; j++) {let data = cols[j].innerText.replace(/"/g, '""').trim();data = data.replace(/[📖📍🔍📋📚📥📭]/g, ''); // Strip emoji flags
+row.push('"' + data.replace(/\n/g, ' ') + '"');}csv.push(row.join(","));}const csvFile = new Blob([csv.join("\n")], { type: "text/csv" });const downloadLink = document.createElement("a");downloadLink.download = filename;downloadLink.href = window.URL.createObjectURL(csvFile);downloadLink.style.display = "none";document.body.appendChild(downloadLink);downloadLink.click();document.body.removeChild(downloadLink);}
+        </script>
+
+<%- include('../../partials/footer') %>

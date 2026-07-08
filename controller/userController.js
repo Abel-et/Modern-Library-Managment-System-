@@ -1,6 +1,6 @@
 
 const userQuery = require('../db/userQueries')
-
+const borrowQuery = require('../db/borrowQueries')
 
 async function getAllUser(req, res){
     try{
@@ -26,12 +26,14 @@ async function getUser(req, res){
         console.log("Fetching User ID:", id); // Now this will only print numbers
         
         const user = await userQuery.singleUser(id);
+        
 
         if(!user){
             return res.status(404).send("<h1> User Not Found </h1>");
         }
+        const borrowInfo  = await borrowQuery.renderBorrows(user.full_name)
 
-        res.render('pages/users/profile',{user:user})
+        res.render('pages/users/profile',{user:user , borrow : borrowInfo})
 
     } catch(error){
         console.error('fetching user data error: ', error);
