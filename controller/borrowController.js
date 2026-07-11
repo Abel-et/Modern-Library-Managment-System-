@@ -1,7 +1,6 @@
 const borrowQuery = require('../db/borrowQueries')
 const bookQuery = require('../db/booksQueries')
 const userQuery = require("../db/userQueries")
-
 //  tool functions 
 function getDaysUntilReturn(returnDateInput) {
     // 1. Create date objects (set time to midnight 00:00:00 to avoid hour/minute mismatches)

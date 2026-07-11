@@ -1,0 +1,196 @@
+
+<style>
+    /* Re-using your core styles for consistency */
+    .form-container {
+        max-width: 450px; /* Slightly narrower for login focus */
+        margin: 60px auto;
+        padding: 40px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .form-header h2 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+        font-size: 26px;
+    }
+
+    .form-header p {
+        color: #7f8c8d;
+        margin: 0;
+        font-size: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        font-weight: 500;
+        color: #34495e;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #dfe6e9;
+        border-radius: 6px;
+        font-size: 15px;
+        box-sizing: border-box; /* Ensures padding doesn't break width */
+        transition: all 0.2s;
+    }
+
+    input:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        outline: none;
+    }
+
+    /* --- Google Button Styles --- */
+    .btn-google {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid #dadce0;
+        border-radius: 6px;
+        padding: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #3c4043;
+        cursor: pointer;
+        transition: background-color 0.2s, box-shadow 0.2s;
+        text-decoration: none;
+        margin-bottom: 25px;
+    }
+
+    .btn-google:hover {
+        background-color: #f7f8f8;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .google-icon {
+        width: 18px;
+        height: 18px;
+        margin-right: 12px;
+    }
+
+    /* --- Divider --- */
+    .divider-container {
+        display: flex;
+        align-items: center;
+        margin: 25px 0;
+        color: #b2bec3;
+    }
+    
+    .divider-line {
+        flex: 1;
+        height: 1px;
+        background-color: #dfe6e9;
+    }
+    
+    .divider-text {
+        padding: 0 15px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* --- Submit & Links --- */
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-login:hover {
+        background-color: #2980b9;
+    }
+
+    .form-footer {
+        margin-top: 25px;
+        text-align: center;
+        font-size: 14px;
+        color: #636e72;
+    }
+
+    .form-footer a {
+        color: #3498db;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .forgot-password {
+        display: block;
+        text-align: right;
+        font-size: 13px;
+        color: #3498db;
+        margin-top: -10px;
+        margin-bottom: 20px;
+        text-decoration: none;
+    }
+</style>
+
+<main>
+    <div class="form-container">
+        <div class="form-header">
+            <h2>Welcome Back</h2>
+            <p>Please enter your details to sign in</p>
+        </div>
+
+        <!-- 1. Google Login Option -->
+        <!-- Link to your backend route for Google Auth (usually handled by Passport.js) -->
+        <!-- Inside pages/auth/login.ejs -->
+<div class="oauth-container" style="margin-top: 1rem; text-align: center;">
+    <a href="/auth/google" class="btn-google" style="display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid #cbd5e1; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; color: #334155; font-weight: 500;">
+        <img src="https://googleusercontent.com" alt="Google Logo" style="width: 18px; height: 18px;">
+        Continue with Google
+    </a>
+</div>
+
+        <!-- Divider -->
+        <div class="divider-container">
+            <div class="divider-line"></div>
+            <div class="divider-text">OR</div>
+            <div class="divider-line"></div>
+        </div>
+
+        <!-- 2. Standard Email/Password Login -->
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email" required placeholder="name@company.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" required placeholder="Enter your password">
+            </div>
+
+            <a href="/forgot-password" class="forgot-password">Forgot password?</a>
+
+            <button type="submit" class="btn-login">Sign In</button>
+        </form>
+
+        <div class="form-footer">
+            Don't have an account? <a href="/signup">Sign up for free</a>
+        </div>
+    </div>
+</main>

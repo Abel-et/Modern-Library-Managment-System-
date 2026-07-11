@@ -2,7 +2,7 @@
 
 <main class="profile-container">
     
-    <!-- LEFT COLUMN: Identity Card -->
+    
     <aside class="profile-card">
         <div class="avatar-circle">
             <!-- Extracts the first letter of the name (e.g. "A" for Abel) -->
@@ -10,16 +10,28 @@
         </div>
         
         <h1 class="profile-name"><%= user.full_name %></h1>
+
+        <!-- ADDED: Secure Email Field -->
+        <p class="profile-email" style="color: #64748b; font-size: 0.95rem; margin-top: -0.5rem; margin-bottom: 1rem; text-align: center; word-break: break-all;">
+            📧 <%= user.email %>
+        </p>
         
         <div class="profile-status <%= user.enabled ? 'status-active' : 'status-disabled' %>">
             <span class="dot"></span>
             <%= user.enabled ? 'Active Account' : 'Account Disabled' %>
         </div>
 
-        <div class="profile-actions">
-            <a href="/edit/<%= user.id %>" class="btn btn-outline">Edit Profile</a>
+        <div class="profile-actions" style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin-top: 1rem;">
+            <a href="/edit/<%= user.id %>" class="btn btn-outline" style="text-align: center;">Edit Profile</a>
+            
+            <!-- ADDED: Logout Button Action -->
+            <a href="/logout" class="btn btn-logout" style="text-align: center; display: inline-block; background: #f1f5f9; color: #334155; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 500; text-decoration: none; font-size: 0.875rem; border: 1px solid #cbd5e1; transition: background 0.2s;">
+                🚪 Log Out
+            </a>
+
             <a href="/delete/<%= user.id %>" 
                class="btn btn-danger-text" 
+               style="text-align: center; margin-top: 0.5rem;"
                onclick="return confirm('Delete this user?')">Delete User</a>
         </div>
     </aside>
@@ -52,60 +64,60 @@
             </div>
         </div>
 
-        <!-- Future Feature: Borrowed Books -->
-        <<div class="detail-block" style="font-family: system-ui, -apple-system, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <h3 class="section-title" style="font-size: 1.25rem; font-weight: 600; color: #1e293b; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
-        <span>📚</span> Borrowing History
-    </h3>
-    
-    <% if (borrow && borrow.length > 0) { %>
-        <ul class="book-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
-            <% borrow.forEach(book => { 
-                <!-- Calculate remaining time dynamically -->
-                const today = new Date();
-                const returnDate = new Date(book.return_date);
-                const timeDiff = returnDate - today;
-                const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
-                
-                <!-- Format the calendar text (e.g., "Oct 24") -->
-                const formattedDate = returnDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                
-                <!-- Determine color theme based on urgency -->
-                let badgeBg = '#f1f5f9';
-                let badgeText = '#475569';
-                let statusLabel = `${daysLeft} days left`;
+        <!-- FIXED TYPO: Removed extra "<" bracket from the div tag below -->
+        <div class="detail-block" style="font-family: system-ui, -apple-system, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h3 class="section-title" style="font-size: 1.25rem; font-weight: 600; color: #1e293b; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>📚</span> Borrowing History
+            </h3>
+            
+            <% if (borrow && borrow.length > 0) { %>
+                <ul class="book-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
+                    <% borrow.forEach(book => { 
+                        // Calculate remaining time dynamically
+                        const today = new Date();
+                        const returnDate = new Date(book.return_date);
+                        const timeDiff = returnDate - today;
+                        const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+                        
+                        // Format the calendar text (e.g., "Oct 24")
+                        const formattedDate = returnDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                        
+                        // Determine color theme based on urgency
+                        let badgeBg = '#f1f5f9';
+                        let badgeText = '#475569';
+                        let statusLabel = `${daysLeft} days left`;
 
-                if (daysLeft < 0) {
-                    badgeBg = '#fee2e2';
-                    badgeText = '#dc2626';
-                    statusLabel = `Overdue by ${Math.abs(daysLeft)} days`;
-                } else if (daysLeft <= 3) {
-                    badgeBg = '#fef3c7';
-                    badgeText = '#d97706';
-                    statusLabel = `Due soon`;
-                }
-            %>
-                <li style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: transform 0.2s, box-shadow 0.2s;">
-                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                        <span style="font-weight: 600; color: #0f172a; font-size: 1rem;"><%= book.title %></span>
-                        <span style="font-size: 0.85rem; color: #64748b;">Due: <%= formattedDate %></span>
-                    </div>
-                    
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <span style="font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.75rem; background-color: <%= badgeBg %>; color: <%= badgeText %>; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;">
-                            <%= statusLabel %>
-                        </span>
-                    </div>
-                </li>
-            <% }) %>
-        </ul>
-    <% } else { %>
-        <div class="empty-state" style="text-align: center; padding: 2.5rem 1.5rem; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px;">
-            <p style="color: #64748b; margin-bottom: 1rem; font-size: 0.95rem;">No active loans.</p>
-            <a href="/books" class="btn-small" style="display: inline-block; background: #2563eb; color: #ffffff; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 500; text-decoration: none; font-size: 0.875rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Borrow a Book</a>
+                        if (daysLeft < 0) {
+                            badgeBg = '#fee2e2';
+                            badgeText = '#dc2626';
+                            statusLabel = `Overdue by ${Math.abs(daysLeft)} days`;
+                        } else if (daysLeft <= 3) {
+                            badgeBg = '#fef3c7';
+                            badgeText = '#d97706';
+                            statusLabel = `Due soon`;
+                        }
+                    %>
+                        <li style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: transform 0.2s, box-shadow 0.2s;">
+                            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                <span style="font-weight: 600; color: #0f172a; font-size: 1rem;"><%= book.title %></span>
+                                <span style="font-size: 0.85rem; color: #64748b;">Due: <%= formattedDate %></span>
+                            </div>
+                            
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <span style="font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.75rem; background-color: <%= badgeBg %>; color: <%= badgeText %>; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;">
+                                    <%= statusLabel %>
+                                </span>
+                            </div>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } else { %>
+                <div class="empty-state" style="text-align: center; padding: 2.5rem 1.5rem; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px;">
+                    <p style="color: #64748b; margin-bottom: 1rem; font-size: 0.95rem;">No active loans.</p>
+                    <a href="/books" class="btn-small" style="display: inline-block; background: #2563eb; color: #ffffff; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 500; text-decoration: none; font-size: 0.875rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Borrow a Book</a>
+                </div>
+            <% } %>
         </div>
-    <% } %>
-</div>
 
     </section>
 

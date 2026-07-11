@@ -1,3 +1,4 @@
+const passport = require('passport')
 const pool = require('../pool')
 
 
@@ -30,19 +31,51 @@ async function singleUser(id) {
 }
 
 
-async function insertUser(name , enabled , country, city, street){
-    const userQuery = `INSERT INTO users(full_name , enabled)   
-    VALUES ($1, $2) RETURNING id`
+async function insertUser(full_name, email, hashedPassword, country, city, street) {
+    const client = await pool.connect();
+    
+    try {
+        await client.query('BEGIN');
 
-    const userResult = await pool.query(userQuery, [name ,enabled])
+        const userQuery = `
+            INSERT INTO users (full_name, email, password)   
+            VALUES ($1, $2, $3) 
+            RETURNING id;
+        `;
+        const userResult = await client.query(userQuery, [full_name, email, hashedPassword]);
+        const userid = userResult.rows[0].id; // Ensure array indexing [0] is present
 
-    const userid = userResult.rows[0].id
-    const addressesQuery = `INSERT INTO addresses(user_id, country , city , street) 
-    VALUES($1,$2,$3,$4)`
+        const addressesQuery = `
+            INSERT INTO addresses (user_id, country, city, street) 
+            VALUES ($1, $2, $3, $4);
+        `;
+        await client.query(addressesQuery, [userid, country, city, street]);
 
-    await pool.query(addressesQuery, [userid, country, city, street])
-    console.log('successfully saved user ',name, userid)
+        await client.query('COMMIT');
+        
+        // FIX: Changed 'name' to 'full_name' to stop the ReferenceError crash
+        console.log('Successfully saved user:', full_name, userid); 
+        return userid;
+
+    } catch (err) {
+        await client.query('ROLLBACK');
+        
+        // Catch duplicate database records (PostgreSQL unique error state)
+        if (err.code === '23505') {
+            throw new Error('Email already exists');
+        }
+        throw err;
+    } finally {
+        client.release();
+    }
 }
+
+async function findUserByEmail(email){
+    const query = ` SELECT * FROM users WHERE email = $1`
+    const result = await pool.query(query , [email])
+    return result.rows[0]
+}
+
 
 
 async function updateUser(id, name, enabled, country, city, street) {
@@ -94,5 +127,6 @@ module.exports = {
     deleteAllUser,
     deleteSingleUser,
     findUserId,
-    updateAvailability
+    updateAvailability,
+    findUserByEmail
 }

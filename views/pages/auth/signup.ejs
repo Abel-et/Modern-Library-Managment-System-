@@ -1,0 +1,182 @@
+<%- include('../../partials/header') %>
+
+<!-- Professional Styling (Add this to your CSS file or leave it here in a style tag) -->
+<style>
+    .form-container {
+        max-width: 500px;
+        margin: 40px auto;
+        padding: 30px;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .form-container h2 {
+        margin-bottom: 5px;
+        color: #2c3e50;
+        font-size: 24px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .form-subtitle {
+        text-align: center;
+        color: #7f8c8d;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .section-title {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #95a5a6;
+        margin: 20px 0 10px 0;
+        font-weight: 700;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+    }
+
+    .half-width {
+        flex: 1;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #34495e;
+        margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+        padding: 10px 14px;
+        font-size: 14px;
+        border: 1px solid #dcdde1;
+        border-radius: 6px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+    }
+
+    input:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+    }
+
+    .divider {
+        border: 0;
+        height: 1px;
+        background: #eaeded;
+        margin: 25px 0;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+        background-color: #2980b9;
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #7f8c8d;
+    }
+
+    .login-link a {
+        color: #3498db;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<main>
+    <div class="form-container">
+        <h2>Create an Account</h2>
+        <p class="form-subtitle">Get started by setting up your account profile</p>
+
+        <!-- Route changed to /signup to handle user registrations -->
+        <form action="/signup" method="POST">
+            
+            <div class="section-title">Account Details</div>
+
+            <div class="form-group">
+                <label for="name">Full Name</label> 
+                <input type="text" name="full_name" id="name" required placeholder="e.g. Abel Tadesse"> 
+            </div>
+
+            <!-- Added Email Field -->
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email" required placeholder="e.g. abel@example.com">
+            </div>
+
+            <!-- Added Security Credentials -->
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password" required placeholder="Min. 8 characters">
+                </div>
+
+                <div class="form-group half-width">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" name="confirm_password" id="confirm_password" required placeholder="Repeat password">
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-title">Address Information</div>
+
+            <div class="form-group">
+                <label for="country">Country</label>
+                <input type="text" name="country" id="country" required placeholder="e.g. Ethiopia">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label for="city">City</label>
+                    <input type="text" name="city" id="city" required placeholder="e.g. Adama">
+                </div>
+
+                <div class="form-group half-width">
+                    <label for="street">Street</label>
+                    <input type="text" name="street" id="street" required placeholder="e.g. Gulele">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Sign Up</button>
+            
+            <p class="login-link">Already have an account? <a href="/login">Log In</a></p>
+        </form>
+    </div>
+</main>
+
+<%- include('../../partials/footer') %>
