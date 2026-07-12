@@ -8,21 +8,26 @@ const passport = require('passport')
 require('../config/passport')
 
 
+const {ACCESS_SECRET, REFRESH_SECRET } = require('../middleware/authMiddleware')
+
+const ACCESS_EXPIRY = 2*60*1000
+const REFRESH_EXPIRY = 24*60*60*1000
+
+function issueTokenAndRedirect(res ,user){
+    const accessToken = jwt.sign({id: user.id, role:user.role}, ACCESS_SECRET,({expiresIn:'2m'}))
+    const refreshToken = jwt.sign({id: user.id, role : user.role}, REFRESH_SECRET,{expiresIn:'1d'})
+
+    res.cookie('accessToken', accessToken,{httpOnly: true, maxAge:ACCESS_EXPIRY})
+    res.cookie('refreshToken', refreshToken, {httpOnly:true, expiresIn:'1d'})
+
+    res.redirect('/books')
+}
 router.get('/auth/google', passport.authenticate('google',{scope :['profile', 'email']}))
 
 router.get('/auth/google/callback',
     passport.authenticate('google',{session: false , failureRedirect:'/login'}),
     (req, res)=>{
-        const user = req.user
-        const token = jwt.sign({id: user.id,
-            role: user.role
-        } ,  JWT_SECRET,{expiresIn :'1d'})
-
-        res.cookie('jwt', token, {
-            httpOnly: true,
-            maxAge: COOKIE_EXPIRY
-        })
-        res.redirect('/books')
+        issueTokenAndRedirect(res, req.user)
     }
 )
 
@@ -51,18 +56,7 @@ router.post('/signup', async (req, res) => {
 
 
             // C. Create Token
-            const token = jwt.sign({ id: user_id, role : user.role}, JWT_SECRET, {
-                expiresIn: '1m'
-            });
-
-            // D. Set Cookie
-            res.cookie('jwt', token, {
-                httpOnly: true,
-                maxAge: COOKIE_EXPIRY
-            });
-
-            // E. Redirect to a PROTECTED route
-            return res.redirect('/books');
+           issueTokenAndRedirect(res, {id: user_id, role: user.role})
         
 
     } catch (error) {
@@ -98,13 +92,7 @@ router.post('/login' , async(req, res)=>{
         const token = jwt.sign({id: user.id, role : user.role},JWT_SECRET, { expiresIn: '1d'})
 
         // set the secure cookie 
-        res.cookie('jwt', token,{
-            httpOnly: true,
-            maxAge: COOKIE_EXPIRY
-        })
-
-        //send them to protected route
-        res.redirect('/books')
+        issueTokenAndRedirect(res, user)
     }catch(err){
         console.log('Login error', err)
         res.status(500).send('server Error')

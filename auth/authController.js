@@ -4,8 +4,7 @@ const jwt = require('jsonwebtoken');
 const pool = require('../pool'); // Ensure this path points to your DB connection
 const router = express.Router();
 
-const JWT_SECRET = 'your-super-secret-key-change-this';
-const COOKIE_EXPIRY = 24 * 60 * 60 * 1000; // 1 Day
+const {ACCESS_SECRET, REFRESH_SECRET} = require('../middleware/authMiddleware')
 
 // POST Route for Signup
 router.post('/signup', async (req, res) => {
@@ -30,15 +29,13 @@ router.post('/signup', async (req, res) => {
             // 5. Generate Token (FIXED: MySQL uses 'insertId', not 'id')
             const id = result.insertId; 
             
-            const token = jwt.sign({ id: id }, JWT_SECRET, {
-                expiresIn: '1d'
-            });
+            const accessToken = jwt.sign({id: id, role:'user'},ACCESS_SECRET,{expiresIn:"2m"})
+            const refreshToken = jwt.sign({id: id , role:'user'},REFRESH_SECRET,({expiresIn : '1d'}))
 
-            // 6. Send Cookie
-            res.cookie('jwt', token, {
-                httpOnly: true,
-                maxAge: COOKIE_EXPIRY
-            });
+            // 6. Send Cookie store both safely in cookies
+            res.cookie('accessToken', accessToken,{httpOnly:true, maxAge: 5*60*1000})
+            res.cookie('refreshToken', refreshToken,{httpOnly: true, maxAge: 24*60*60*1000})
+            
 
             // 7. Redirect to the protected page
             res.redirect('/books');
